@@ -107,9 +107,9 @@ module.exports = async function handler(req, res) {
   try {
     const validIds = Object.keys(DECK_URLS).join(", ");
     
-    // Using a fast, free model as requested
     const completion = await openai.chat.completions.create({
-      model: "google/gemini-2.0-flash-exp:free",
+      models: ["openai/gpt-4o-mini", "google/gemini-2.5-flash-lite"],
+      max_tokens: 900,
       messages: [
         {
           role: "system",

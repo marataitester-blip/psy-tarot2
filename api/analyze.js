@@ -148,10 +148,7 @@ module.exports = async function handler(req, res) {
     // 1. Attach Deck Image
     parsed.deckImageUrl = DECK_URLS[parsed.cardId] || DECK_URLS['white_card'];
 
-    // 2. Generate Personal Image URL using Pollinations (Fast, No Key needed)
-    // We encode the prompt to be URL safe.
-    parsed.generatedImageUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(parsed.imagePrompt) + '?nologo=true&private=true&enhance=true';
-
+    parsed.generatedImageUrl = null;
     res.status(200).json(parsed);
 
   } catch (error) {

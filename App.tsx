@@ -125,6 +125,27 @@ const AppContent: React.FC = () => {
     }
   };
 
+  const [drawing, setDrawing] = useState(false);
+  const [drawingError, setDrawingError] = useState('');
+  const drawReflection = async () => {
+    if (drawing || !state.analysis) return;
+    setDrawing(true);
+    setDrawingError('');
+    try {
+      const response = await fetch('/api/image', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: state.analysis.imagePrompt })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url) throw new Error(result.error || 'Не удалось открыть образ.');
+      setState(prev => ({ ...prev, generatedImageUrl: result.url }));
+    } catch (error) {
+      setDrawingError(error instanceof Error ? error.message : 'Попробуйте ещё раз.');
+    } finally {
+      setDrawing(false);
+    }
+  };
+
   const handleAnalyze = async () => {
     if (!state.userInput.trim()) return;
 
@@ -162,6 +183,7 @@ const AppContent: React.FC = () => {
   };
 
   const reset = () => {
+    setDrawingError("");
     setState({
       step: 'input',
       userInput: '',
@@ -280,16 +302,16 @@ const AppContent: React.FC = () => {
                            />
                          ) : (
                            <div className="w-full h-full flex items-center justify-center bg-slate-900 text-slate-600">
-                             ...
+                             <div className="text-center p-3 text-amber-200"><button disabled={drawing} onClick={drawReflection}>{drawing ? "Рисую отражение…" : "Увидеть своё отражение"}</button><p role="status">{drawingError}</p></div>
                            </div>
                          )}
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
+                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
                       </div>
                    </div>
                 </div>
 
                 <div className="col-span-2 mt-4">
-                  <button onClick={reset} className="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 transition-colors flex items-center justify-center gap-2 text-sm border border-slate-700">
+                  <button disabled={drawing} onClick={reset} className="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 transition-colors flex items-center justify-center gap-2 text-sm border border-slate-700">
                     <RotateCw className="w-4 h-4" /> Новый вопрос
                   </button>
                 </div>
